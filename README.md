@@ -40,7 +40,7 @@ with `node <path>`. `redflagdeals-affiliate-cleaner/clean-url.test.mjs` is the
 expected-results table for that script's URL parsing, built from saved pages;
 extend it when adding an affiliate network.
 
-CI runs `node --check` against every `*.user.js` file on push and pull request.
+CI runs `node --check` against every `*.user.js` file on pull requests to `main`.
 It does not run the `*.test.mjs` files.
 
 ## Licence
