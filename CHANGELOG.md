@@ -83,6 +83,11 @@ All notable changes to the scripts in this repo are documented here.
 
 ## gmail-middleclick
 
+### 2.4.0
+
+- Hold Shift while middle-clicking a thread in the list to focus its new tab.
+  Plain middle clicks and links inside messages still open in the background.
+
 ### 2.3.0
 
 - Open middle-clicked links inside an email in a background tab. Gmail calls
