@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Gmail Middle Click → Background Tab
 // @namespace    https://github.com/seanbuckley/tools-userscripts
-// @version      2.3.0
-// @description  Open Gmail threads and in-email links in background tabs via middle click
+// @version      2.4.0
+// @description  Middle-click Gmail threads and links for a background tab, or Shift+middle-click a thread to focus it
 // @author       Sean Buckley
 // @license      MIT
 // @match        https://mail.google.com/mail/*
@@ -21,16 +21,16 @@
 
   // GM_openInTab is Violentmonkey/Tampermonkey; `insert` and `setParent` are
   // manager-specific placement hints and are ignored elsewhere. GM.openInTab is
-  // the Greasemonkey 4 equivalent and still honours `active: false`.
+  // the Greasemonkey 4 equivalent and honours the `active` option.
   //
   // window.open is the last resort and is a real downgrade — there is no way to
   // ask it for a background tab, so the click steals focus. That is the whole
   // point of this script, so it is a fallback, not an equivalent.
   const openInTab =
     typeof GM_openInTab === 'function'
-      ? (url) => GM_openInTab(url, { active: false, insert: true, setParent: true })
+      ? (url, active) => GM_openInTab(url, { active, insert: true, setParent: true })
       : typeof GM !== 'undefined' && GM && typeof GM.openInTab === 'function'
-        ? (url) => GM.openInTab(url, { active: false })
+        ? (url, active) => GM.openInTab(url, { active })
         : (url) => window.open(url, '_blank');
 
   const getRow = (t) =>
@@ -125,19 +125,29 @@
     return row ? threadUrl(row) : null;
   }
 
+  // Shift can be released between mousedown and auxclick. Remember the
+  // thread for this gesture so the modifier cannot transfer to a different row.
+  let shiftedThreadUrl = null;
+
   // Suppress autoscroll before auxclick fires — but only when we are going to
   // claim the click, so clicks we decline keep their native behaviour.
   document.addEventListener('mousedown', (e) => {
+    shiftedThreadUrl = null;
     if (e.button !== 1) return;
-    if (urlFor(e.target)) e.preventDefault();
+    const url = urlFor(e.target);
+    if (!url) return;
+    if (e.shiftKey && !e.target.closest('a[href]')) shiftedThreadUrl = url;
+    e.preventDefault();
   }, true);
 
   document.addEventListener('auxclick', (e) => {
     if (e.button !== 1) return;
     const url = urlFor(e.target);
+    const shifted = e.shiftKey || shiftedThreadUrl === url;
+    shiftedThreadUrl = null;
     if (!url) return;
     e.preventDefault();
     e.stopPropagation();
-    openInTab(url);
+    openInTab(url, shifted && !e.target.closest('a[href]'));
   }, true);
 })();
